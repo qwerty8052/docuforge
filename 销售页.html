@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DocuForge 文档熔炉 — 让每一份文档都能开口回答你的问题</title>
+<meta name="description" content="DocuForge 把 PDF、Word、Excel、扫描件变成可问答、可溯源的企业知识库。私有化部署，数据不出内网，全栈开源许可，买来即用。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#16110D;        /* warm near-black */
+    --ink-2:#221A14;
+    --paper:#F6F1E8;      /* warm cream */
+    --paper-2:#EDE5D8;
+    --muted-ink:#B7A99A;
+    --muted-paper:#73695E;
+    --ember:#E07B39;      /* molten orange */
+    --ember-hi:#F2A65A;
+    --moss:#6E8B74;       /* muted sage, secondary */
+    --line-d:rgba(246,241,232,.13);
+    --line-l:rgba(22,17,13,.12);
+    --shadow:0 18px 50px -20px rgba(22,17,13,.35);
+    --r:14px;
+    --font-serif:'Noto Serif SC',serif;
+    --font-sans:'Noto Sans SC',sans-serif;
+    --font-mono:'JetBrains Mono',monospace;
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:var(--font-sans);background:var(--paper);color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.7}
+  h1,h2,h3{font-family:var(--font-serif);margin:0;line-height:1.25;letter-spacing:-.01em}
+  p{margin:0}
+  a{color:inherit;text-decoration:none}
+  .wrap{width:min(1160px,92vw);margin-inline:auto}
+  .eyebrow{font-family:var(--font-mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ember);display:inline-flex;align-items:center;gap:9px}
+  .eyebrow::before{content:"";width:22px;height:1px;background:currentColor}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:14px 24px;border-radius:9px;font-weight:600;font-size:15px;border:1px solid transparent;cursor:pointer;transition:transform .18s ease,background .18s ease,border-color .18s ease,box-shadow .18s ease;white-space:nowrap}
+  .btn:hover{transform:translateY(-2px)}
+  .btn:active{transform:translateY(0)}
+  .btn-primary{background:var(--ember);color:#1A1009;box-shadow:0 10px 24px -12px var(--ember)}
+  .btn-primary:hover{background:var(--ember-hi)}
+  .btn-ghost{background:transparent;color:var(--paper);border-color:var(--line-d)}
+  .btn-ghost:hover{border-color:var(--paper);background:rgba(246,241,232,.05)}
+  .btn-dark{background:var(--ink);color:var(--paper)}
+  .btn-dark:hover{background:var(--ink-2)}
+  .btn-line{background:transparent;color:var(--ink);border-color:var(--line-l)}
+  .btn-line:hover{border-color:var(--ink)}
+
+  /* ---------- NAV ---------- */
+  header.nav{position:sticky;top:0;z-index:50;background:rgba(22,17,13,.86);backdrop-filter:blur(14px);border-bottom:1px solid var(--line-d)}
+  .nav-in{display:flex;align-items:center;justify-content:space-between;height:70px}
+  .brand{display:flex;align-items:center;gap:11px;font-family:var(--font-serif);font-weight:700;font-size:19px;color:var(--paper)}
+  .brand-mark{width:30px;height:30px;flex:none}
+  .nav-links{display:flex;gap:30px;align-items:center}
+  .nav-links a{font-size:14px;color:var(--muted-ink);transition:color .18s}
+  .nav-links a:hover{color:var(--paper)}
+  .nav-cta{display:flex;gap:10px;align-items:center}
+  .nav-cta .btn{padding:10px 17px;font-size:13px}
+  .menu-toggle{display:none;background:none;border:0;color:var(--paper);font-size:24px;cursor:pointer}
+
+  /* ---------- HERO ---------- */
+  .hero{background:
+      radial-gradient(900px 500px at 78% 12%,rgba(224,123,57,.13),transparent 60%),
+      var(--ink);color:var(--paper);padding:76px 0 70px;position:relative;overflow:hidden}
+  .hero::after{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--line-d) 1px,transparent 1px),linear-gradient(90deg,var(--line-d) 1px,transparent 1px);background-size:64px 64px;opacity:.25;mask-image:linear-gradient(to bottom,black,transparent 78%);pointer-events:none}
+  .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:60px;align-items:center;position:relative;z-index:2}
+  .hero h1{font-size:clamp(40px,5vw,66px);font-weight:900;margin:22px 0 22px;letter-spacing:-.03em}
+  .hero h1 em{font-style:normal;color:var(--ember-hi)}
+  .hero .sub{font-size:18px;color:var(--muted-ink);max-width:560px;margin-bottom:30px}
+  .hero-actions{display:flex;gap:13px;flex-wrap:wrap;margin-bottom:28px}
+  .trust{display:flex;gap:18px;flex-wrap:wrap;font-family:var(--font-mono);font-size:12px;color:var(--muted-ink)}
+  .trust span{display:inline-flex;align-items:center;gap:7px}
+  .trust span::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--moss)}
+
+  /* product console mockup */
+  .console{background:#1D1611;border:1px solid var(--line-d);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+  .console-bar{display:flex;align-items:center;gap:7px;padding:13px 16px;border-bottom:1px solid var(--line-d)}
+  .dot{width:9px;height:9px;border-radius:50%;background:#4A3C31}
+  .dot:nth-child(1){background:var(--ember)}
+  .console-bar .title{margin-left:10px;font-family:var(--font-mono);font-size:11px;color:var(--muted-ink)}
+  .console-body{padding:18px}
+  .console-tabs{display:flex;gap:6px;margin-bottom:14px}
+  .console-tabs span{font-size:11px;font-family:var(--font-mono);padding:5px 11px;border-radius:6px;color:var(--muted-ink);border:1px solid var(--line-d)}
+  .console-tabs span.on{color:var(--ember-hi);border-color:rgba(224,123,57,.5);background:rgba(224,123,57,.08)}
+  .ask{background:#120E0B;border:1px solid var(--line-d);border-radius:9px;padding:12px 14px;color:var(--paper);font-size:13px;display:flex;align-items:center;gap:8px}
+  .ask .cur{width:1px;height:15px;background:var(--ember);animation:blink 1.1s step-end infinite}
+  @keyframes blink{50%{opacity:0}}
+  .msg{margin-top:14px;display:grid;grid-template-columns:1fr;gap:9px}
+  .msg-line{font-size:12.5px;color:#D8CDBC;line-height:1.65}
+  .cite{display:inline-flex;align-items:center;gap:4px;font-family:var(--font-mono);font-size:10px;color:var(--ember-hi);background:rgba(224,123,57,.1);border:1px solid rgba(224,123,57,.28);padding:1px 6px;border-radius:4px;margin-left:3px}
+  .src{margin-top:14px;border-top:1px solid var(--line-d);padding-top:12px;display:flex;gap:10px;align-items:flex-start}
+  .src-ic{width:26px;height:32px;border-radius:4px;background:rgba(224,123,57,.14);border:1px solid rgba(224,123,57,.3);flex:none;display:grid;place-items:center;font-family:var(--font-mono);font-size:9px;color:var(--ember-hi)}
+  .src-tx b{font-size:11.5px;color:var(--paper);font-weight:600;display:block}
+  .src-tx small{font-size:10.5px;color:var(--muted-ink);font-family:var(--font-mono)}
+
+  /* ---------- STRIP ---------- */
+  .strip{border-top:1px solid var(--line-d);border-bottom:1px solid var(--line-d);background:var(--ink)}
+  .strip-in{display:flex;justify-content:space-between;align-items:center;gap:22px;padding:22px 0;flex-wrap:wrap}
+  .strip-in span{font-family:var(--font-mono);font-size:12px;color:var(--muted-ink);letter-spacing:.02em}
+  .badge{display:inline-flex;align-items:center;gap:8px;padding:6px 13px;border:1px solid var(--line-d);border-radius:100px;font-family:var(--font-mono);font-size:11px;color:var(--paper)}
+  .badge b{color:var(--ember-hi);font-weight:500}
+
+  /* ---------- SECTION BASE ---------- */
+  section{padding:96px 0}
+  .sec-head{max-width:720px;margin-bottom:50px}
+  .sec-head h2{font-size:clamp(30px,3.6vw,46px);margin:16px 0 14px}
+  .sec-head p{font-size:17px;color:var(--muted-paper)}
+  .light{background:var(--paper)}
+  .tint{background:var(--paper-2)}
+
+  /* pain */
+  .pain-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  .pain{border:1px solid var(--line-l);border-radius:var(--r);padding:26px 22px;background:var(--paper);transition:border-color .2s,transform .2s}
+  .pain:hover{transform:translateY(-4px);border-color:var(--ember)}
+  .pain .num{font-family:var(--font-mono);font-size:12px;color:var(--ember)}
+  .pain h3{font-size:19px;margin:16px 0 9px}
+  .pain p{font-size:14px;color:var(--muted-paper)}
+
+  /* features */
+  .feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line-l);border:1px solid var(--line-l);border-radius:var(--r);overflow:hidden}
+  .feat{background:var(--paper);padding:30px 27px}
+  .feat .ic{width:38px;height:38px;border-radius:9px;background:rgba(224,123,57,.1);display:grid;place-items:center;margin-bottom:18px}
+  .feat .ic svg{width:19px;height:19px;stroke:var(--ember);fill:none;stroke-width:1.6}
+  .feat h3{font-size:19px;margin-bottom:9px}
+  .feat p{font-size:14px;color:var(--muted-paper)}
+  .feat .tag{display:inline-block;margin-top:15px;font-family:var(--font-mono);font-size:10px;color:var(--moss);border:1px solid rgba(110,139,116,.4);padding:3px 9px;border-radius:100px}
+
+  /* flow */
+  .flow{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;position:relative}
+  .flow-step{border-top:2px solid var(--ember);padding-top:24px;position:relative}
+  .flow-step .n{font-family:var(--font-serif);font-size:52px;color:var(--paper-2);line-height:1;font-weight:900}
+  .flow-step h3{font-size:22px;margin:14px 0 10px}
+  .flow-step p{color:var(--muted-paper);font-size:15px}
+
+  /* diff / compare */
+  .compare{width:100%;border-collapse:collapse;font-size:14px}
+  .compare th,.compare td{text-align:left;padding:16px 18px;border-bottom:1px solid var(--line-d)}
+  .compare thead th{font-family:var(--font-mono);font-size:12px;color:var(--muted-ink);font-weight:500;text-transform:uppercase;letter-spacing:.05em}
+  .compare tbody td:first-child{color:var(--paper);font-weight:600}
+  .compare tbody td{color:var(--muted-ink)}
+  .compare .yes{color:var(--ember-hi);font-weight:600}
+  .compare .no{color:#B57A6A}
+  .dark-sec{background:var(--ink);color:var(--paper)}
+
+  /* pricing */
+  .bill{display:flex;align-items:center;gap:12px;justify-content:center;margin-bottom:40px;font-family:var(--font-mono);font-size:13px;color:var(--muted-paper)}
+  .switch{display:inline-flex;background:var(--paper-2);border:1px solid var(--line-l);border-radius:100px;padding:3px;cursor:pointer}
+  .switch button{border:0;background:transparent;padding:7px 15px;border-radius:100px;font-family:var(--font-mono);font-size:12px;color:var(--muted-paper);cursor:pointer}
+  .switch button.on{background:var(--ink);color:var(--paper)}
+  .price-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;align-items:stretch}
+  .plan{border:1px solid var(--line-l);border-radius:var(--r);padding:28px 24px;background:var(--paper);display:flex;flex-direction:column}
+  .plan.hot{border-color:var(--ember);box-shadow:0 16px 40px -22px rgba(224,123,57,.55);position:relative}
+  .plan.hot::before{content:"最受欢迎";position:absolute;top:-12px;left:24px;background:var(--ember);color:#1A1009;font-size:11px;font-family:var(--font-mono);padding:3px 11px;border-radius:100px;font-weight:600}
+  .plan h3{font-size:20px;margin-bottom:6px}
+  .plan .desc{font-size:13px;color:var(--muted-paper);min-height:38px}
+  .plan .price{font-family:var(--font-serif);font-size:34px;font-weight:900;margin:18px 0 2px}
+  .plan .price small{font-family:var(--font-sans);font-size:13px;font-weight:400;color:var(--muted-paper)}
+  .plan .unit{font-size:12px;color:var(--muted-paper);font-family:var(--font-mono);margin-bottom:20px}
+  .plan ul{list-style:none;margin:0 0 24px;padding:0;flex:1}
+  .plan li{font-size:13.5px;color:var(--muted-paper);padding:7px 0 7px 22px;position:relative}
+  .plan li::before{content:"";position:absolute;left:0;top:14px;width:10px;height:6px;border-left:1.5px solid var(--moss);border-bottom:1.5px solid var(--moss);transform:rotate(-45deg)}
+  .plan .btn{width:100%;padding:12px}
+  .oem-note{text-align:center;margin-top:26px;font-size:14px;color:var(--muted-paper)}
+  .oem-note a{color:var(--ember);border-bottom:1px solid var(--ember)}
+
+  /* faq */
+  .faq{max-width:820px;margin-inline:auto}
+  details{border-bottom:1px solid var(--line-l);padding:2px 0}
+  details summary{cursor:pointer;padding:20px 40px 20px 0;font-family:var(--font-serif);font-size:18px;font-weight:600;list-style:none;position:relative}
+  details summary::-webkit-details-marker{display:none}
+  details summary::after{content:"+";position:absolute;right:6px;top:18px;font-family:var(--font-mono);font-size:20px;color:var(--ember);transition:transform .2s}
+  details[open] summary::after{transform:rotate(45deg)}
+  details p{color:var(--muted-paper);font-size:15px;padding:0 40px 22px 0}
+
+  /* cta */
+  .cta{background:radial-gradient(700px 320px at 50% 0%,rgba(224,123,57,.16),transparent 65%),var(--ink);color:var(--paper);text-align:center}
+  .cta h2{font-size:clamp(32px,4vw,52px);margin-bottom:18px}
+  .cta p{color:var(--muted-ink);font-size:17px;margin-bottom:32px}
+  .cta-actions{display:flex;gap:13px;justify-content:center;flex-wrap:wrap;margin-bottom:26px}
+  .cta .fine{font-family:var(--font-mono);font-size:12px;color:var(--muted-ink)}
+
+  footer{background:var(--ink);color:var(--muted-ink);padding:38px 0;border-top:1px solid var(--line-d)}
+  .foot-in{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;font-size:13px}
+  .foot-in .brand{font-size:16px}
+  .foot-links{display:flex;gap:22px}
+  .foot-links a:hover{color:var(--paper)}
+
+  .reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
+  .reveal.in{opacity:1;transform:none}
+
+  @media(max-width:960px){
+    .hero-grid{grid-template-columns:1fr;gap:44px}
+    .feat-grid{grid-template-columns:repeat(2,1fr)}
+    .pain-grid{grid-template-columns:repeat(2,1fr)}
+    .price-grid{grid-template-columns:repeat(2,1fr)}
+    .nav-links{display:none}
+    .nav-links.open{display:flex;position:absolute;top:70px;left:0;right:0;background:var(--ink-2);flex-direction:column;padding:18px 6vw;gap:16px}
+    .menu-toggle{display:block}
+  }
+  @media(max-width:620px){
+    section{padding:66px 0}
+    .feat-grid,.pain-grid,.price-grid,.flow{grid-template-columns:1fr}
+    .nav-cta .btn-line{display:none}
+    .compare{font-size:12px}
+    .compare th,.compare td{padding:11px 9px}
+  }
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a href="#top" class="brand">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M6 4h13l7 7v17H6z" fill="none" stroke="var(--ember)" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M19 4v7h7" fill="none" stroke="var(--ember)" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M10 16h9M10 20h9M10 24h6" stroke="var(--ember-hi)" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>
+      DocuForge
+    </a>
+    <nav class="nav-links" id="navlinks">
+      <a href="#pain">痛点</a><a href="#features">能力</a><a href="#flow">流程</a><a href="#compare">对比</a><a href="#pricing">定价</a><a href="#faq">FAQ</a>
+    </nav>
+    <div class="nav-cta">
+      <a href="#pricing" class="btn btn-line">查看定价</a>
+      <a href="#cta" class="btn btn-primary">免费试用 14 天</a>
+      <button class="menu-toggle" id="menuBtn" aria-label="菜单">☰</button>
+    </div>
+  </div>
+</header>
+
+<section class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow">DOCUMENT AI · PRIVATE BY DESIGN</span>
+      <h1>让每一份文档，<br>都能<em>开口回答</em>你的问题</h1>
+      <p class="sub">DocuForge 把 PDF、Word、Excel、扫描件变成可问答、可溯源的企业知识库。私有化部署，数据不出内网，全栈开源许可，买来即用。</p>
+      <div class="hero-actions">
+        <a href="#cta" class="btn btn-primary">免费试用 14 天 →</a>
+        <a href="#cta" class="btn btn-ghost">预约私有化演示</a>
+      </div>
+      <div class="trust">
+        <span>无需算法团队</span><span>零 API 调用费</span><span>支持 20+ 文档格式</span>
+      </div>
+    </div>
+    <div class="console" aria-label="产品界面示意">
+      <div class="console-bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span class="title">docuforge / 合同知识库</span></div>
+      <div class="console-body">
+        <div class="console-tabs"><span class="on">对话问答</span><span>知识库</span><span>转换队列</span><span>用量</span></div>
+        <div class="ask">这份合同的违约金条款是怎么约定的？<i class="cur"></i></div>
+        <div class="msg">
+          <div class="msg-line">根据第 7.2 条，任何一方违约应向守约方支付合同总金额 <b>15%</b> 的违约金；逾期交付的，每延迟一日按未交付部分的 0.5% 另行计收<span class="cite">来源 1</span><span class="cite">来源 2</span></div>
+          <div class="msg-line">该条款同时约定违约金累计不超过合同总金额的 30%<span class="cite">来源 1</span></div>
+        </div>
+        <div class="src">
+          <div class="src-ic">PDF</div>
+          <div class="src-tx"><b>采购合同_2026版.pdf · 第 12 页</b><small>点击引用可跳转原文高亮 · 答案可逐句溯源</small></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="strip">
+  <div class="wrap strip-in">
+    <span>全栈许可，商用无忧</span>
+    <div class="badge">核心引擎 <b>MIT</b></div>
+    <div class="badge">向量库 <b>Apache-2.0</b></div>
+    <div class="badge">本地推理 <b>Ollama · MIT</b></div>
+    <div class="badge">私有部署 <b>数据不出内网</b></div>
+  </div>
+</div>
+
+<section class="light" id="pain">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">THE PROBLEM</span>
+      <h2>你的文档，正在沉睡</h2>
+      <p>资料不少，能用起来的不多。团队的每一次"查一下"，都在重复消耗时间。</p>
+    </div>
+    <div class="pain-grid">
+      <div class="pain reveal"><span class="num">01</span><h3>找一份条款要翻半小时</h3><p>文档散落在共享盘、邮件和聊天记录里，关键词搜不到，语义搜更别提。</p></div>
+      <div class="pain reveal"><span class="num">02</span><h3>不敢把资料传给公有云</h3><p>合同、票据、病历属于敏感数据，想用 AI 又担心合规与外泄。</p></div>
+      <div class="pain reveal"><span class="num">03</span><h3>开源方案被授权和部署劝退</h3><p>看似开源，商用却有限制；搭一套 RAG 要拼十几个组件，没人维护。</p></div>
+      <div class="pain reveal"><span class="num">04</span><h3>大模型一本正经地胡说</h3><p>答案没有出处，专业场景没人敢信，错了也无从核验。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="tint" id="features">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">CAPABILITIES</span>
+      <h2>从一堆文件，到一个会回答的知识库</h2>
+      <p>六项核心能力，覆盖摄取、理解、检索到交付的完整链路。</p>
+    </div>
+    <div class="feat-grid">
+      <div class="feat reveal">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v3h16v-3"/></svg></div>
+        <h3>20+ 格式通吃</h3><p>PDF、Word、Excel、PPT、图片、音频、邮件、ZIP、EPUB、网页统一摄取，微软 markitdown 引擎驱动。</p>
+        <span class="tag">多格式摄取</span>
+      </div>
+      <div class="feat reveal">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7"/></svg></div>
+        <h3>转换质量看得见</h3><p>入库前预览并校对 Markdown，保留标题层级与表格结构，拒绝黑盒入库。</p>
+        <span class="tag">结构化清洗</span>
+      </div>
+      <div class="feat reveal">
+        <div class="ic"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></div>
+        <h3>语义检索 + 智能切片</h3><p>按语义与标题分块，本地向量化入库，跨文档检索，比关键词搜索更懂你的问题。</p>
+        <span class="tag">RAG 检索</span>
+      </div>
+      <div class="feat reveal">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3 4 7v6c0 5 3.5 7 8 8 4.5-1 8-3 8-8V7z"/><path d="m9 12 2 2 4-4"/></svg></div>
+        <h3>答案可溯源</h3><p>每句答案标注来源文档与页码，点击直达原文高亮，把幻觉挡在交付之前。</p>
+        <span class="tag">可信问答</span>
+      </div>
+      <div class="feat reveal">
+        <div class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6v6H9z"/></svg></div>
+        <h3>数据不出内网</h3><p>解析、向量化、推理全在本地完成，本地模型运行，满足行业合规与等保要求。</p>
+        <span class="tag">私有化部署</span>
+      </div>
+      <div class="feat reveal">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M8 9 4 12l4 3m8-6 4 3-4 3M14 5l-4 14"/></svg></div>
+        <h3>开放 API 与权限</h3><p>REST API 接入自有系统，角色分级、知识库级隔离，支持 SSO / 企微 / 飞书。</p>
+        <span class="tag">集成友好</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="light" id="flow">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">HOW IT WORKS</span>
+      <h2>三步，让文档开始为你工作</h2>
+      <p>无需算法团队，一条命令部署，业务同事也能自己维护知识库。</p>
+    </div>
+    <div class="flow">
+      <div class="flow-step reveal"><div class="n">01</div><h3>上传文档</h3><p>拖拽导入，支持批量与文件夹压缩包。扫描件自动走 OCR 通道。</p></div>
+      <div class="flow-step reveal"><div class="n">02</div><h3>自动熔炼</h3><p>转换为 Markdown、智能切片、向量化入库，全程可预览、可干预。</p></div>
+      <div class="flow-step reveal"><div class="n">03</div><h3>直接提问</h3><p>用自然语言提问，答案带原文溯源，点击引用即可核对上下文。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="dark-sec" id="compare">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">WHY DOCUFORGE</span>
+      <h2>不是又一个"套壳知识库"</h2>
+      <p>从授权、部署到交付方式，我们把商用这件事从第一天就想清楚了。</p>
+    </div>
+    <table class="compare reveal">
+      <thead><tr><th>对比维度</th><th>DocuForge</th><th>常见开源方案</th></tr></thead>
+      <tbody>
+        <tr><td>商用授权</td><td class="yes">全栈 MIT / Apache-2.0，可闭源可转售</td><td>部分含多租户授权限制或禁止转售条款</td></tr>
+        <tr><td>数据位置</td><td class="yes">全程本地，不出内网</td><td>常见依赖云端模型 API</td></tr>
+        <tr><td>部署门槛</td><td class="yes">Docker 一条命令，开箱即用</td><td>需自行拼装解析/向量/模型多组件</td></tr>
+        <tr><td>答案可信度</td><td class="yes">逐句溯源，点击定位原文</td><td>答案与出处分离，核验困难</td></tr>
+        <tr><td>API 调用成本</td><td class="yes">本地推理，零调用费</td><td>按 token 持续付费</td></tr>
+        <tr><td>交付形态</td><td class="yes">成品应用 + 文档 + 授权证书 + 售后</td><td>仅源码，实施与运维自理</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="light" id="pricing">
+  <div class="wrap">
+    <div class="sec-head reveal" style="text-align:center;margin-inline:auto">
+      <span class="eyebrow">PRICING</span>
+      <h2>选一个适合你的版本</h2>
+      <p>从免费试用到私有化授权，按需升级，无隐藏费用。</p>
+    </div>
+    <div class="bill">
+      <span>付费周期</span>
+      <div class="switch" id="switch"><button class="on" data-p="monthly">月付</button><button data-p="yearly">年付</button></div>
+      <span id="saveHint">年付更划算</span>
+    </div>
+    <div class="price-grid">
+      <div class="plan reveal">
+        <h3>免费体验版</h3><p class="desc">先跑通，再决定</p>
+        <div class="price">¥0</div><div class="unit">14 天试用</div>
+        <ul><li>100 份文档额度</li><li>1 个知识库 / 1 席位</li><li>多格式转换与溯源问答</li><li>社区支持</li></ul>
+        <a href="#cta" class="btn btn-line">开始试用</a>
+      </div>
+      <div class="plan hot reveal">
+        <h3>专业版 Pro</h3><p class="desc">中小团队的主力选择</p>
+        <div class="price" id="pPro">¥299</div><div class="unit" id="uPro">每月 · 可随时取消</div>
+        <ul><li>5,000 份文档 / 月</li><li>10 个知识库 / 3 席位</li><li>OCR 与批量导入</li><li>邮件支持</li></ul>
+        <a href="#cta" class="btn btn-primary">选专业版</a>
+      </div>
+      <div class="plan reveal">
+        <h3>团队版 Team</h3><p class="desc">需要集成与协作的团队</p>
+        <div class="price" id="pTeam">¥899</div><div class="unit" id="uTeam">每月 · 10 席位</div>
+        <ul><li>不限文档数 / 50 知识库</li><li>REST API 开放</li><li>完整权限分级</li><li>工单支持</li></ul>
+        <a href="#cta" class="btn btn-line">选团队版</a>
+      </div>
+      <div class="plan reveal">
+        <h3>企业私有化版</h3><p class="desc">数据必须留在自己机房</p>
+        <div class="price">¥19,800</div><div class="unit">一次性授权 · 含首年维保</div>
+        <ul><li>私有化部署 / 不限席位</li><li>SSO / 企微 / 飞书对接</li><li>专属支持 + 部署实施</li><li>次年维保 ¥5,000/年</li></ul>
+        <a href="#cta" class="btn btn-dark">联系销售</a>
+      </div>
+    </div>
+    <p class="oem-note">需要贴牌或渠道分销？<a href="#cta">OEM 白牌版 ¥98,000 起</a>，含源码授权、品牌替换与培训。</p>
+  </div>
+</section>
+
+<section class="tint" id="faq">
+  <div class="wrap">
+    <div class="sec-head reveal" style="text-align:center;margin-inline:auto"><span class="eyebrow">FAQ</span><h2>常见问题</h2></div>
+    <div class="faq">
+      <details><summary>需要 GPU 吗？普通服务器能跑吗？</summary><p>体验与开发场景 4 核 16GB 内存即可，无需独立显卡；生产环境建议 8 核 32GB 配 16GB 显存，问答响应更快。私有化版会提供硬件评估清单。</p></details>
+      <details><summary>支持哪些文档格式？扫描件怎么办？</summary><p>支持 PDF、Word、Excel、PowerPoint、图片、音频、Outlook 邮件、ZIP、EPUB、网页等 20+ 格式。扫描件与图片走 OCR 通道，专业版及以上可用。</p></details>
+      <details><summary>数据会上传到云端吗？</summary><p>私有化版的解析、向量化与推理全部在客户服务器本地完成，文档不回传。图片描述与语音转录默认依赖在线服务，私有化版可切换为本地 OCR 与本地视觉模型，交付时会明确说明依赖与部署方式。</p></details>
+      <details><summary>可以二次开发或贴牌销售吗？</summary><p>可以。OEM 白牌版提供源码授权、品牌替换与渠道分销权，并有实施培训。核心引擎为 MIT / Apache-2.0 许可，授权链条清晰。</p></details>
+      <details><summary>和 Dify、n8n 这类方案有什么区别？</summary><p>Dify 的开源许可对多租户运营附加了商业授权条件，n8n 采用 Sustainable Use License 限制转售。DocuForge 全栈使用 MIT / Apache-2.0 许可，并且是开箱即用的成品交付（含文档、授权证书与售后），专注文档摄取与溯源问答。</p></details>
+      <details><summary>购买后多久能上线？</summary><p>标准环境用一键部署脚本，通常当天即可跑通；含 SSO、模型微调或数据迁移的实施项目一般 1–2 周，具体以项目范围为准。</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="cta" id="cta">
+  <div class="wrap">
+    <h2>让文档开始为你工作</h2>
+    <p>14 天免费试用，或直接预约私有化演示，看看你的文档如何开口回答。</p>
+    <div class="cta-actions">
+      <a href="mailto:hello@docuforge.example?subject=DocuForge%20%E5%85%8D%E8%B4%B9%E8%AF%95%E7%94%A8%E7%94%B3%E8%AF%B7" class="btn btn-primary">免费试用 14 天 →</a>
+      <a href="mailto:sales@docuforge.example?subject=DocuForge%20%E7%A7%81%E6%9C%89%E5%8C%96%E6%BC%94%E7%A4%BA%E9%A2%84%E7%BA%A6" class="btn btn-ghost">预约演示</a>
+    </div>
+    <div class="fine">MIT 许可 · 私有部署 · 数据可控 · 零调用费</div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot-in">
+    <a href="#top" class="brand">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 4h13l7 7v17H6z" fill="none" stroke="var(--ember)" stroke-width="1.8" stroke-linejoin="round"/><path d="M19 4v7h7" fill="none" stroke="var(--ember)" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 16h9M10 20h9M10 24h6" stroke="var(--ember-hi)" stroke-width="1.6" stroke-linecap="round"/></svg>
+      DocuForge
+    </a>
+    <div class="foot-links"><a href="#features">产品能力</a><a href="#pricing">定价</a><a href="#faq">FAQ</a><a href="mailto:sales@docuforge.example">联系我们</a></div>
+    <div>© 2026 DocuForge · 基于 Microsoft 开源项目 markitdown 构建</div>
+  </div>
+</footer>
+
+<script>
+  // mobile menu
+  const menuBtn=document.getElementById('menuBtn');
+  const navlinks=document.getElementById('navlinks');
+  menuBtn.addEventListener('click',()=>navlinks.classList.toggle('open'));
+  navlinks.addEventListener('click',e=>{if(e.target.tagName==='A')navlinks.classList.remove('open')});
+
+  // billing switch
+  const sw=document.getElementById('switch');
+  sw.addEventListener('click',e=>{
+    const b=e.target.closest('button'); if(!b)return;
+    sw.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+    const yearly=b.dataset.p==='yearly';
+    document.getElementById('pPro').textContent=yearly?'¥2,980':'¥299';
+    document.getElementById('uPro').textContent=yearly?'每年 · 约合 ¥248/月':'每月 · 可随时取消';
+    document.getElementById('pTeam').textContent=yearly?'¥8,980':'¥899';
+    document.getElementById('uTeam').textContent=yearly?'每年 · 10 席位':'每月 · 10 席位';
+    document.getElementById('saveHint').textContent=yearly?'年付已省约 2 个月':'年付更划算';
+  });
+
+  // reveal on scroll
+  const io=new IntersectionObserver(entries=>{
+    entries.forEach(en=>{if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target)}})
+  },{threshold:.12});
+  document.querySelectorAll('.reveal').forEach((el,i)=>{el.style.transitionDelay=(i%4*60)+'ms';io.observe(el)});
+</script>
+</body>
+</html>
